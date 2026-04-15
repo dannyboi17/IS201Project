@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Wordle Clone</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 30px;
+    }
+
+    h1 { margin-bottom: 10px; }
+
+    #board {
+      display: grid;
+      grid-template-columns: repeat(5, 60px);
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .tile {
+      width: 60px;
+      height: 60px;
+      border: 2px solid #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: white;
+    }
+
+    .correct { background: #6aaa64; color: white; }
+    .present { background: #c9b458; color: white; }
+    .absent { background: #787c7e; color: white; }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      margin: 5px;
+    }
+
+    #message {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      text-decoration: none;
+      color: #000;
+      font-weight: bold;
+    }
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+    <a href="scratch_page.html" class="back-link">← Back to Scratch Page</a>
+  <h1>Mini Wordle Clone</h1>
+  <p>Guess the 5-letter word in 6 tries!</p>
+
+  <div id="board"></div>
+
+  <input type="text" id="guessInput" maxlength="5" placeholder="Enter word" />
+  <button onclick="submitGuess()">Guess</button>
+
+  <div id="message"></div>
+
+  <script>
+    const secretWord = "FUNGI".slice(0,5); 
+    const maxGuesses = 6;
+    let currentGuess = 0;
+
+    const board = document.getElementById("board");
+
+    function createBoard() {
+      board.innerHTML = "";
+      for (let i = 0; i < maxGuesses * 5; i++) {
+        const tile = document.createElement("div");
+        tile.classList.add("tile");
+        tile.id = "tile-" + i;
+        board.appendChild(tile);
+      }
+    }
+
+    function submitGuess() {
+      const input = document.getElementById("guessInput");
+      const guess = input.value.toUpperCase();
+      const message = document.getElementById("message");
+
+      if (guess.length !== 5) {
+        message.textContent = "Please enter exactly 5 letters.";
+        return;
+      }
+
+      if (currentGuess >= maxGuesses) return;
+
+      for (let i = 0; i < 5; i++) {
+        const tile = document.getElementById(`tile-${currentGuess * 5 + i}`);
+        tile.textContent = guess[i];
+
+        if (guess[i] === secretWord[i]) {
+          tile.classList.add("correct");
+        } else if (secretWord.includes(guess[i])) {
+          tile.classList.add("present");
+        } else {
+          tile.classList.add("absent");
+        }
+      }
+
+      if (guess === secretWord) {
+        message.textContent = "You won!";
+        return;
+      }
+
+      currentGuess++;
+      input.value = "";
+
+      if (currentGuess === maxGuesses) {
+        message.textContent = `Game over! The word was ${secretWord}.`;
+      }
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
